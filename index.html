@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volks Maniac Garage | Service Center Booking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/fast-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?q=80&w=2072&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .status-badge {
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-completed { background-color: #dcfce7; color: #166534; }
+        .status-pending { background-color: #fef9c3; color: #854d0e; }
+        .status-inprogress { background-color: #dbeafe; color: #1e40af; }
+
+        /* Modal Backdrop */
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Toast Animation */
+        .toast-enter {
+            animation: slideInRight 0.3s ease-out forwards;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-20 right-4 z-[200] flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-slate-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-2">
+                    <span class="font-bold tracking-wider text-xl">VOLKS MANIAC</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <button onclick="showSection('home')" class="hover:bg-slate-700 px-3 py-2 rounded-md text-sm font-medium">Home</button>
+                        <button onclick="showSection('booking')" class="hover:bg-slate-700 px-3 py-2 rounded-md text-sm font-medium">Booking</button>
+                        <button onclick="showSection('status')" class="hover:bg-slate-700 px-3 py-2 rounded-md text-sm font-medium">My Car Status</button>
+                        <button onclick="showSection('admin')" class="hover:bg-slate-700 px-3 py-2 rounded-md text-sm font-medium">Master List</button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-xs text-slate-400 hidden sm:inline">ahmad.r@email.com</span>
+                    <button class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-sm font-bold">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content Sections -->
+    <main>
+        
+        <!-- HOME SECTION -->
+        <section id="home-section" class="section">
+            <div class="hero-gradient h-[500px] flex items-center justify-center text-center text-white px-4">
+                <div class="max-w-3xl">
+                    <h1 class="text-5xl font-extrabold mb-4">Continental Car Specialists</h1>
+                    <p class="text-xl text-slate-200 mb-8">Expert diagnostics and maintenance for Volkswagen, Audi, Porsche, and Skoda in Shah Alam.</p>
+                    <button onclick="showSection('booking')" class="bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-full font-bold text-lg transition-all transform hover:scale-105">Book a Service Now</button>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto py-16 px-4 grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-100">
+                    <i class="fas fa-tools text-red-600 text-3xl mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Expert Maintenance</h3>
+                    <p class="text-slate-600">Routine maintenance, engine overhauls, and transmission repairs handled by seasoned specialists.</p>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-100">
+                    <i class="fas fa-microchip text-red-600 text-3xl mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Advanced Diagnostics</h3>
+                    <p class="text-slate-600">Equipped with the latest diagnostic tools to accurately identify faults in European car systems.</p>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-slate-100">
+                    <i class="fas fa-handshake text-red-600 text-3xl mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Transparency & Trust</h3>
+                    <p class="text-slate-600">We prioritize open communication and honesty in every estimate and service provided.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOOKING SECTION -->
+        <section id="booking-section" class="hidden section py-12 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="bg-slate-900 text-white p-6">
+                        <h2 class="text-2xl font-bold">New Booking</h2>
+                        <p class="text-slate-400 text-sm">Fill in the details to schedule your service</p>
+                    </div>
+                    <form id="bookingForm" class="p-8 grid md:grid-cols-2 gap-6">
+                        <!-- Vehicle Selection with New Button -->
+                        <div class="col-span-2">
+                            <label class="block text-sm font-semibold mb-2">Select Registered Vehicle</label>
+                            <div class="flex gap-2">
+                                <select id="vehicleDropdown" class="flex-1 p-3 border rounded-lg bg-slate-50 focus:ring-2 focus:ring-red-500 focus:outline-none">
+                                    <option value="">-- Choose a vehicle --</option>
+                                    <option value="Volkswagen Golf GTI MK7 (WXY 1234)">Volkswagen Golf GTI MK7 (WXY 1234)</option>
+                                    <option value="Honda Civic (VBB 5678)">Honda Civic (VBB 5678)</option>
+                                </select>
+                                <button type="button" onclick="openVehicleModal()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors">
+                                    <i class="fas fa-plus"></i>
+                                    <span class="hidden sm:inline">Register New</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Date & Time (Validated) -->
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Appointment Date</label>
+                            <input type="date" id="appointmentDate" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Preferred Time</label>
+                            <select id="appointmentTime" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+                                <option value="">Select available slot</option>
+                                <option value="09:00 AM">09:00 AM</option>
+                                <option value="10:00 AM">10:00 AM</option>
+                                <option value="11:00 AM">11:00 AM</option>
+                                <option value="12:00 PM">12:00 PM</option>
+                                <option value="02:00 PM">02:00 PM</option>
+                                <option value="03:00 PM">03:00 PM</option>
+                                <option value="04:00 PM">04:00 PM</option>
+                                <option value="05:00 PM">05:00 PM</option>
+                            </select>
+                        </div>
+
+                        <!-- Services with Others Option -->
+                        <div class="col-span-2">
+                            <label class="block text-sm font-semibold mb-3">Select Services</label>
+                            <div class="grid sm:grid-cols-2 gap-3" id="servicesGrid">
+                                <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
+                                    <input type="checkbox" name="service" class="mr-3 w-5 h-5 text-red-600 service-cb">
+                                    <div>
+                                        <div class="font-semibold">Full Synthetic Oil Change</div>
+                                        <div class="text-xs text-slate-500">RM 400.00 - RM600.00</div>
+                                    </div>
+                                </label>
+                                <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
+                                    <input type="checkbox" name="service" class="mr-3 w-5 h-5 text-red-600 service-cb">
+                                    <div>
+                                        <div class="font-semibold">Wheel Alignment</div>
+                                        <div class="text-xs text-slate-500">RM 70.00 - RM120.00</div>
+                                    </div>
+                                </label>
+                                <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
+                                    <input type="checkbox" name="service" class="mr-3 w-5 h-5 text-red-600 service-cb">
+                                    <div>
+                                        <div class="font-semibold">Battery Diagnostics</div>
+                                        <div class="text-xs text-slate-500">RM 60.00 - RM100</div>
+                                    </div>
+                                </label>
+                                <label class="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
+                                    <input type="checkbox" name="service" id="serviceOthers" onchange="toggleOthersArea()" class="mr-3 w-5 h-5 text-red-600 service-cb">
+                                    <div>
+                                        <div class="font-semibold">Others</div>
+                                        <div class="text-xs text-slate-500">Describe specific issue</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Others Textarea -->
+                        <div id="othersContainer" class="col-span-2 hidden bg-slate-50 p-4 rounded-lg border border-slate-200">
+                            <label class="block text-sm font-semibold mb-2">Describe Service/Issue</label>
+                            <textarea id="othersDescription" rows="3" class="w-full p-3 border rounded-lg bg-white focus:ring-2 focus:ring-red-500 focus:outline-none" placeholder="Please provide details about the service required..."></textarea>
+                        </div>
+
+                        <div class="col-span-2 pt-4">
+                            <button type="button" onclick="handleBooking()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg active:scale-95">Confirm Booking</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- MY CAR STATUS SECTION -->
+        <section id="status-section" class="hidden section py-12 px-4">
+            <div class="max-w-5xl mx-auto">
+                <h2 class="text-3xl font-bold mb-8">My Car Status</h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Status Card 1 -->
+                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-500">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-xl font-bold">Volkswagen Golf GTI MK7</h3>
+                                <p class="text-slate-500 text-sm">WXY 1234</p>
+                            </div>
+                            <span class="status-badge status-completed">Completed</span>
+                        </div>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Appt ID:</span>
+                                <span class="font-medium">#101</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Technician:</span>
+                                <span class="font-medium">Azman Ali</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Date:</span>
+                                <span class="font-medium">16 Jan 2026</span>
+                            </div>
+                        </div>
+<a href="invoice.html">
+  <button class="mt-6 w-full py-2 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-sm transition-colors">
+    View Digital Invoice
+  </button>
+</a>
+                    </div>
+
+                    <!-- Status Card 2 -->
+                    <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-yellow-500">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-xl font-bold">Honda Civic</h3>
+                                <p class="text-slate-500 text-sm">VBB 5678</p>
+                            </div>
+                            <span class="status-badge status-pending">Pending</span>
+                        </div>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Appt ID:</span>
+                                <span class="font-medium">#112</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Technician:</span>
+                                <span class="font-medium">Waiting Assignment</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Date:</span>
+                                <span class="font-medium">24 Jan 2026</span>
+                            </div>
+                        </div>
+<div class="mt-6 flex gap-2">
+    <a href="reschedule.html" class="flex-1 text-center py-2 bg-slate-100 hover:bg-slate-200 rounded font-semibold text-sm transition-colors">
+        Reschedule
+    </a>
+
+    <a href="#" class="flex-1 text-center py-2 bg-red-50 text-red-600 hover:bg-red-100 rounded font-semibold text-sm transition-colors">
+        Cancel
+    </a>
+</div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN/MASTER LIST SECTION -->
+        <section id="admin-section" class="hidden section py-12 px-4">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-3xl font-bold">Appointment Master List</h2>
+                    <div class="flex gap-2">
+                        <input type="text" placeholder="Search customer or plate..." class="p-2 border rounded-lg text-sm w-64">
+                        <button class="bg-slate-800 text-white px-4 py-2 rounded-lg text-sm"><i class="fas fa-filter"></i></button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-slate-200">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 border-b">
+                            <tr>
+                                <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Appt ID</th>
+                                <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Customer</th>
+                                <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Vehicle</th>
+                                <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Technician</th>
+                                <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <!-- Row 1 -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="px-6 py-4 font-medium">101</td>
+                                <td class="px-6 py-4">Ahmad Razak</td>
+                                <td class="px-6 py-4 text-sm text-slate-600">Volkswagen Golf GTI MK7<br><span class="text-xs font-mono">WXY 1234</span></td>
+                                <td class="px-6 py-4 text-sm">Azman Ali</td>
+                                <td class="px-6 py-4 text-sm">16 Jan 2026</td>
+                                <td class="px-6 py-4"><span class="status-badge status-completed">Completed</span></td>
+                                <td class="px-6 py-4"><button class="text-slate-400 hover:text-slate-800"><i class="fas fa-ellipsis-v"></i></button></td>
+                            </tr>
+                            <!-- Row 2 -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="px-6 py-4 font-medium">104</td>
+                                <td class="px-6 py-4">Siti Nurhaliza</td>
+                                <td class="px-6 py-4 text-sm text-slate-600">Perodua Myvi<br><span class="text-xs font-mono">W123A</span></td>
+                                <td class="px-6 py-4 text-sm text-slate-400 italic">Unassigned</td>
+                                <td class="px-6 py-4 text-sm">17 Jan 2026</td>
+                                <td class="px-6 py-4"><span class="status-badge status-pending">Pending</span></td>
+                                <td class="px-6 py-4"><button class="text-slate-400 hover:text-slate-800"><i class="fas fa-ellipsis-v"></i></button></td>
+                            </tr>
+                            <!-- Row 3 -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="px-6 py-4 font-medium">110</td>
+                                <td class="px-6 py-4">John Doe</td>
+                                <td class="px-6 py-4 text-sm text-slate-600">Toyota Vios<br><span class="text-xs font-mono">BKA 5678</span></td>
+                                <td class="px-6 py-4 text-sm">Jason Lim</td>
+                                <td class="px-6 py-4 text-sm">20 Jan 2026</td>
+                                <td class="px-6 py-4"><span class="status-badge status-inprogress">In-Progress</span></td>
+                                <td class="px-6 py-4"><button class="text-slate-400 hover:text-slate-800"><i class="fas fa-ellipsis-v"></i></button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: REGISTER NEW VEHICLE -->
+    <div id="vehicleModal" class="fixed inset-0 z-[110] hidden items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl animate-in fade-in zoom-in duration-200">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Register New Vehicle</h3>
+                <button onclick="closeVehicleModal()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Vehicle Model</label>
+                    <input type="text" id="newVehicleModel" placeholder="e.g. Volkswagen Golf" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-slate-800 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Plate Number</label>
+                    <input type="text" id="newVehiclePlate" placeholder="e.g. VCC 9999" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-slate-800 focus:outline-none uppercase">
+                </div>
+                <div class="pt-4 flex gap-3">
+                    <button onclick="closeVehicleModal()" class="flex-1 py-3 border border-slate-200 rounded-xl font-bold hover:bg-slate-50">Cancel</button>
+                    <button onclick="saveNewVehicle()" class="flex-1 py-3 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800">Save Vehicle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUCCESS OVERLAY (BOOKING CONFIRMED) -->
+    <div id="successOverlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl animate-in fade-in zoom-in duration-300">
+            <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fas fa-check"></i>
+            </div>
+            <h2 class="text-2xl font-bold mb-2">Booking Confirmed</h2>
+            <p class="text-slate-500 mb-6">Your appointment has been successfully scheduled. We will contact you shortly for confirmation.</p>
+            <button onclick="closeSuccess()" class="w-full bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-slate-800 transition-colors">Got it</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-12 px-4 mt-20">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-8">
+            <div class="col-span-2">
+                <div class="flex items-center gap-2 text-white mb-4">
+                    <span class="font-bold tracking-wider">VOLKS MANIAC GARAGE</span>
+                </div>
+                <p class="text-sm">Shah Alam's leading specialist for Continental car brands.</p>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto border-t border-slate-800 mt-12 pt-8 text-xs text-center">
+            &copy; 2026 Volks Maniac Garage. ICT501 Database Management System Project.
+        </div>
+    </footer>
+
+    <script>
+        // NAVIGATION LOGIC
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(sectionId + '-section').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        // VEHICLE REGISTRATION MODAL LOGIC
+        function openVehicleModal() {
+            document.getElementById('vehicleModal').classList.remove('hidden');
+            document.getElementById('vehicleModal').classList.add('flex');
+        }
+
+        function closeVehicleModal() {
+            document.getElementById('vehicleModal').classList.add('hidden');
+            document.getElementById('vehicleModal').classList.remove('flex');
+        }
+
+        function saveNewVehicle() {
+            const model = document.getElementById('newVehicleModel').value.trim();
+            const plate = document.getElementById('newVehiclePlate').value.trim().toUpperCase();
+
+            if (!model || !plate) {
+                showToast("Missing Info", "Please enter both model and plate number.", "error");
+                return;
+            }
+
+            const dropdown = document.getElementById('vehicleDropdown');
+            const vehicleString = `${model} (${plate})`;
+            
+            const newOption = document.createElement('option');
+            newOption.value = vehicleString;
+            newOption.text = vehicleString;
+            dropdown.add(newOption);
+            dropdown.value = vehicleString;
+
+            document.getElementById('newVehicleModel').value = '';
+            document.getElementById('newVehiclePlate').value = '';
+            closeVehicleModal();
+            showToast("Vehicle Registered", "Your " + model + " has been added.", "success");
+        }
+
+        // SERVICE OTHERS TOGGLE
+        function toggleOthersArea() {
+            const othersCheckbox = document.getElementById('serviceOthers');
+            const container = document.getElementById('othersContainer');
+            if (othersCheckbox.checked) {
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+                document.getElementById('othersDescription').value = '';
+            }
+        }
+
+        // TOAST NOTIFICATION SYSTEM
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-green-600' : 'bg-red-600';
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+
+            toast.className = `toast-enter pointer-events-auto flex items-start gap-4 p-4 rounded-xl shadow-2xl text-white min-w-[280px] max-w-sm ${bgColor}`;
+            toast.innerHTML = `
+                <i class="fas ${icon} mt-1 text-xl"></i>
+                <div class="flex-1">
+                    <h4 class="font-bold text-sm">${title}</h4>
+                    <p class="text-xs opacity-90">${message}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-white/70 hover:text-white"><i class="fas fa-times"></i></button>
+            `;
+
+            container.appendChild(toast);
+
+            // Auto-remove after 4 seconds
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(20px)';
+                    toast.style.transition = 'all 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 4000);
+        }
+
+        // DATE VALIDATION: Prevent past dates
+        function setupDateRestriction() {
+            const dateInput = document.getElementById('appointmentDate');
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.setAttribute('min', today);
+            dateInput.value = today;
+        }
+
+        // BOOKING SUBMISSION LOGIC WITH VALIDATION
+        function handleBooking() {
+            const vehicle = document.getElementById('vehicleDropdown').value;
+            const date = document.getElementById('appointmentDate').value;
+            const time = document.getElementById('appointmentTime').value;
+            
+            // Services validation: check if at least one checkbox is selected
+            const checkboxes = document.querySelectorAll('.service-cb');
+            const isAnyServiceSelected = Array.from(checkboxes).some(cb => cb.checked);
+            
+            // "Others" specific validation
+            const othersCheckbox = document.getElementById('serviceOthers');
+            const othersDesc = document.getElementById('othersDescription').value.trim();
+
+            // Perform Validations
+            if (!vehicle) {
+                showToast("Validation Failed", "Please select a vehicle for your appointment.", "error");
+                return;
+            }
+            if (!date || !time) {
+                showToast("Validation Failed", "Please select a valid date and time slot.", "error");
+                return;
+            }
+            if (!isAnyServiceSelected) {
+                showToast("Validation Failed", "Please select at least one service.", "error");
+                return;
+            }
+            if (othersCheckbox.checked && !othersDesc) {
+                showToast("Validation Failed", "Please describe your specific issue in the 'Others' section.", "error");
+                return;
+            }
+
+            // If all validations pass, show success confirmation
+            const overlay = document.getElementById('successOverlay');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        function closeSuccess() {
+            const overlay = document.getElementById('successOverlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+            
+            // Reset form for next booking
+            document.getElementById('bookingForm').reset();
+            document.getElementById('othersContainer').classList.add('hidden');
+            setupDateRestriction();
+            
+            showSection('status');
+        }
+
+        // Initialize view on load
+        window.onload = () => {
+            showSection('home');
+            setupDateRestriction();
+        };
+    </script>
+</body>
+</html>
