@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* VIDEO BACKGROUND */
+        .video-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        /* DARK OVERLAY */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: -1;
+        }
+
+        /* LOGIN BOX */
+        .login-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 380px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        p {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: 1px solid #cbd5f5;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #111827;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #000000;
+        }
+
+        .extra {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BACKGROUND VIDEO -->
+    <video class="video-bg" autoplay muted loop>
+        <source src="carvideo.mp4" type="video/mp4">
+    </video>
+
+    <div class="overlay"></div>
+
+    <!-- LOGIN FORM -->
+    <div class="login-container">
+        <h2>User Login</h2>
+        <p>VOLKS MANIAC GARAGE</p>
+
+        <!-- LOGIN -->
+        <form onsubmit="login(event)">
+            <label>Email</label>
+            <input type="email" required>
+
+            <label>Password</label>
+            <input type="password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <div class="extra">
+            <p>Forgot password?</p>
+        </div>
+    </div>
+
+    <!-- BACKGROUND MUSIC (AUTO START - MUTED) -->
+    <audio id="bgMusic" autoplay loop muted>
+        <source src="bgmusic.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const music = document.getElementById("bgMusic");
+
+        // Bila user klik mana-mana → lagu terus bunyi
+        document.addEventListener("click", () => {
+            music.muted = false;
+            music.volume = 0.4;
+            music.play();
+        }, { once: true });
+
+        // Bila tekan Login → lagu berhenti & redirect
+        function login(event) {
+            event.preventDefault();
+
+            music.pause();
+            music.currentTime = 0;
+
+            window.location.href = "index.html";
+        }
+    </script>
+
+</body>
+</html>
